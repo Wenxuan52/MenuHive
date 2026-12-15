@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+  <key>CFBundleIdentifier</key><string>local.recordtool.MenuHive</string>
+  <key>CFBundleName</key><string>蜂窝提醒</string>
+  <key>CFBundleDisplayName</key><string>蜂窝提醒</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleExecutable</key><string>MenuHive</string>
+  <key>CFBundleIconFile</key><string>Hive.icns</string>
+  <key>CFBundleShortVersionString</key><string>0.5.0</string>
+  <key>CFBundleVersion</key><string>8</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSAccessibilityUsageDescription</key><string>定期读取程序坞应用角标，在菜单栏标出有提醒的应用，展开后按角标数量排序。不读取消息正文。</string>
+</dict></plist>

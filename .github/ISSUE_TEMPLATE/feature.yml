@@ -1,0 +1,15 @@
+name: Feature request / 功能建议
+description: Suggest a change to MenuHive / 提出一个改进建议
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? / 想解决什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How would it work? / 希望如何操作？
+    validations:
+      required: true
