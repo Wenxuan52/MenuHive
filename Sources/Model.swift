@@ -215,8 +215,12 @@ struct TargetApp: Identifiable {
             else { known[entry.id] = TargetApp(id:entry.id, url:entry.url) }
         }
         for pin in favorites where known[pin.id] == nil { known[pin.id] = pin }
+        let favoriteIDs = Set(favorites.map(\.id))
         let badges = state.badges
         let sorted = known.values.sorted { a,b in
+            let aPinned = favoriteIDs.contains(a.id)
+            let bPinned = favoriteIDs.contains(b.id)
+            if aPinned != bPinned { return aPinned }
             let x = (badges[a.id] ?? .unknown).priority
             let y = (badges[b.id] ?? .unknown).priority
             if x != y { return x > y }

@@ -14,7 +14,7 @@ When a meeting, a document and a dozen browser windows are open, even a quick tr
 
 ![MenuHive shows alerts in the hive, sorts the list by badge count, searches for Mail and expands over the current screen.](docs/assets/preview-en.gif)
 
-<sub>Demo with sample badges and English labels. The app is called 蜂窝提醒 on your Mac. Version 0.5.0 uses Simplified Chinese for its menus.</sub>
+<sub>The demo shows v0.5.0 with sample badges and English labels. The app is called 蜂窝提醒 on your Mac and uses Simplified Chinese menus.</sub>
 
 ## What the menu bar tells you
 
@@ -32,7 +32,7 @@ Favorites also appear in the list. They never trigger the corner dot. Clearing a
 ![Click the menu bar hive. Pick a favorite, check the ranked list, or search the list with Command-F. Click an app to launch or switch to it.](docs/assets/workflow-en.png)
 
 - **Favorites.** Click an icon to launch the app or bring it forward. Drag anywhere to pan. A badge never moves an icon.
-- **List.** Use the top-left switch to browse apps. Larger counts come first, then dots, then apps without a readable badge. Ties sort by name. Above 999 the display shows `999+` while sorting by the original number.
+- **List.** Starting in v0.5.1, starred apps always come first, including in search results. Within each group, larger counts come first, then dots, then apps without a readable badge. Ties sort by name. Above 999 the display shows `999+` while sorting by the original number.
 - **Search.** In the list, press **⌘F** or click the magnifier. Type part of a name, filename or pinyin. Press **Return** to open the first match or **Esc** to close search.
 - **Full screen.** Click the diagonal arrows to see the whole catalog over your current display, even with a search active. Favorites stay in the center. Hover for names, drag to pan and press **Esc** to return.
 

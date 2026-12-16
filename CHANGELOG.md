@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · 0.5.1
+
+- Starred apps now come first in the list and search results. Both groups sort independently by Dock badge count.
+- 列表和搜索结果优先显示星标应用。星标和非星标两组内各自按程序坞角标数量排序。
+
 ## [0.5.0](https://github.com/Wenxuan52/MenuHive/releases/tag/v0.5.0) · 2026-12-16
 
 First public release of MenuHive for macOS 14 and later.

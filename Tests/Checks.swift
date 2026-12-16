@@ -57,6 +57,8 @@ import SwiftUI
         precondition(HiveModel(preferences:prefs).layout == .ordered)
         model.receive(.locked,running:catalog)
         precondition(model.allApps.count >= ids.count)
+        precondition(Set(model.apps.prefix(originals.count).map(\.id)) == Set(originals),
+                     "Stars must stay on top without Accessibility access")
         try snapshot(model, name:"list")
         try searchChecks(model)
         model.receive(.ready(entries),running:catalog)
@@ -65,24 +67,28 @@ import SwiftUI
         }
         try snapshot(model, name:"list-ready")
         guard let outsider = catalog.first(where:{ !originals.contains($0.id) }) else { fatalError("Need a test app outside favorites") }
+        let before = model.apps.prefix(originals.count).map(\.id)
         let many = DockEntry(id: outsider.id, url: outsider.url, badge:.count("1002"))
-        model.receive(.ready(entries + [many, outsider, many]), running:catalog)
-        precondition(model.apps.first?.id == outsider.id)
+        let few = DockEntry(id:"test.few",url:URL(fileURLWithPath:"/Applications/Demo B.app"),badge:.count("7"))
+        let dot = DockEntry(id:"test.dot",url:URL(fileURLWithPath:"/Applications/Demo A.app"),badge:.dot)
+        model.receive(.ready(entries + [dot, few, many, outsider, many]), running:catalog)
+        precondition(model.apps.prefix(originals.count).map(\.id) == before)
+        precondition(model.apps.dropFirst(originals.count).prefix(3).map(\.id) == [outsider.id, few.id, dot.id])
         precondition(model.apps.filter { $0.id == outsider.id }.count == 1)
         precondition(model.favorites.map(\.id) == originals)
-        let extra = model.apps[0]
+        let extra = model.apps[originals.count]
         model.toggleFavorite(extra)
-        precondition(model.isFavorite(extra))
+        precondition(model.isFavorite(extra) && model.apps.first?.id == extra.id)
         model.toggleFavorite(extra)
-        precondition(!model.isFavorite(extra) && model.apps.first?.id == extra.id)
-        model.receive(.ready(entries + [outsider]), running:catalog)
-        precondition(model.apps.first?.id != outsider.id)
+        precondition(!model.isFavorite(extra) && model.apps[originals.count].id == extra.id)
+        model.receive(.ready(entries + [outsider, few, dot]), running:catalog)
+        precondition(model.apps.dropFirst(originals.count).prefix(2).map(\.id) == [few.id, dot.id])
         model.layout = .honeycomb
         precondition(model.apps.map(\.id) == originals)
         precondition(Badge.count("9").priority < Badge.count("12").priority)
         precondition(Badge.count("1").priority > Badge.dot.priority && Badge.dot.priority > Badge.unknown.priority)
         precondition(Badge.count("999+").priority < Badge.count("1001").priority)
-        print("Passed: catalog union, notification ranking, duplicates, unpinning, clearing and fixed honeycomb.")
+        print("Passed: favorites first, badge ranking per group, duplicates, pin changes, clearing and fixed honeycomb.")
 
         model.hide()
         precondition(model.state == .waiting)
@@ -121,6 +127,11 @@ import SwiftUI
         model.receive(.ready([DockEntry(id:a.id, url:a.url, badge:.count("27")),b]), running: [])
         precondition(model.apps.map(\.id) == [a.id,b.id] && model.searchText == "SearchDemo")
         precondition(model.expandedApps.map(\.id) == stable)
+        let second = model.apps[1]
+        model.toggleFavorite(second)
+        precondition(model.apps.map(\.id) == [b.id,a.id] && model.searchText == "SearchDemo")
+        model.toggleFavorite(second)
+        precondition(model.apps.map(\.id) == [a.id,b.id] && model.expandedApps.map(\.id) == stable)
         model.layout = .honeycomb
         precondition(model.searchText == nil && model.apps.map(\.id) == pins)
         model.layout = .ordered
