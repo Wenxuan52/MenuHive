@@ -108,7 +108,7 @@ struct HivePanel: View {
             LazyVStack(spacing: 0) {
                 ForEach(Array(results.enumerated()), id: \.element.id) { i, app in
                     let badge = model.state.badges[app.id] ?? .unknown
-                    let pinned = model.isFavorite(app)
+                    let starred = model.isStarred(app)
                     HStack(spacing: 6) {
                         Button { model.open(app) } label: {
                             HStack(spacing: 10) {
@@ -128,22 +128,31 @@ struct HivePanel: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(app.name + "，" + badge.detail)
-                        Button { model.toggleFavorite(app) } label: {
-                            Image(systemName: pinned ? "star.fill" : "star")
+                        .help("右键管理蜂窝")
+                        Button { model.toggleListStar(app) } label: {
+                            Image(systemName: starred ? "star.fill" : "star")
                                 .font(.system(size:13, weight:.medium))
-                                .foregroundStyle(pinned ? Color.orange : Color.secondary.opacity(0.6))
+                                .foregroundStyle(starred ? Color.orange : Color.secondary.opacity(0.6))
                                 .frame(width:26,height:32).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help(pinned ? "从蜂窝移除" : "加入常用蜂窝")
-                        .accessibilityLabel((pinned ? "从蜂窝移除" : "加入蜂窝") + app.name)
-                        .contextMenu {
-                            if !pinned && !model.favorites.isEmpty {
+                        .help(starred ? "取消列表置顶" : "在列表置顶")
+                        .accessibilityLabel((starred ? "取消列表置顶 " : "在列表置顶 ") + app.name)
+                    }
+                    .padding(.leading,9).padding(.trailing,6)
+                    .contentShape(Rectangle())
+                    .contextMenu {
+                        if model.isInHive(app) {
+                            Button("从蜂窝移除") { model.remove(app) }
+                        } else {
+                            if model.favorites.count < Honeycomb.favoriteLimit {
+                                Button("加入蜂窝") { model.addFavorite(app) }
+                            }
+                            if !model.favorites.isEmpty {
                                 Button("替换蜂窝中的应用…") { model.addFavorite(app, replacing: true) }
                             }
                         }
                     }
-                    .padding(.leading,9).padding(.trailing,6)
                     .background(hover == i ? Color.primary.opacity(0.07) : .clear, in: RoundedRectangle(cornerRadius:9))
                     .onHover { on in
                         if on { hover = i } else if hover == i { hover = nil }
@@ -349,13 +358,14 @@ struct HivePanel: View {
                 Button {
                     model.layout = .ordered
                 } label: {
-                    Image(systemName: "star")
+                    Image(systemName: "plus.circle")
                         .font(.largeTitle)
                         .frame(width: 56, height: 56)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("从列表添加常用应用")
+                .help("前往列表，右键点应用加入蜂窝")
+                .accessibilityLabel("前往列表，右键点应用加入蜂窝")
                 .frame(width: Honeycomb.viewport.width, height: Honeycomb.viewport.height)
             } else {
                 honeycomb(Honeycomb(count: model.favorites.count))

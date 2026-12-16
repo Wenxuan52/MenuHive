@@ -22,13 +22,16 @@ import SwiftUI
         // Keep these tests runnable on a clean Mac without the suggested apps.
         for entry in catalog where model.favorites.count < Honeycomb.baseCount {
             let app = TargetApp(id: entry.id, url: entry.url)
-            if !model.isFavorite(app) { model.addFavorite(app) }
+            if !model.isInHive(app) { model.addFavorite(app) }
         }
         precondition(model.apps.count == Honeycomb.baseCount)
+        precondition(model.listStarIDs.isEmpty)
+        for app in model.favorites { model.toggleListStar(app) }
         let cases: [Badge] = [.count("3"),.count("12"),.dot,.clear,.clear,.clear,.clear]
         var mock: [String: Badge] = [:]
         for (i,a) in model.apps.enumerated() { mock[a.id] = cases[i] }
         try StatusTests.run(catalog: catalog)
+        try migrationChecks(catalog)
         let ids = Set(catalog.map(\.id))
         precondition(ids.contains("com.apple.mail"))
         precondition(ids.isDisjoint(with: ["com.apple.Safari", "com.microsoft.edgemac", "com.google.Chrome"]))
@@ -77,10 +80,12 @@ import SwiftUI
         precondition(model.apps.filter { $0.id == outsider.id }.count == 1)
         precondition(model.favorites.map(\.id) == originals)
         let extra = model.apps[originals.count]
-        model.toggleFavorite(extra)
-        precondition(model.isFavorite(extra) && model.apps.first?.id == extra.id)
-        model.toggleFavorite(extra)
-        precondition(!model.isFavorite(extra) && model.apps[originals.count].id == extra.id)
+        let status = model.statusIcon
+        model.toggleListStar(extra)
+        precondition(model.isStarred(extra) && model.apps.first?.id == extra.id)
+        precondition(!model.isInHive(extra) && model.statusIcon == status)
+        model.toggleListStar(extra)
+        precondition(!model.isStarred(extra) && model.apps[originals.count].id == extra.id)
         model.receive(.ready(entries + [outsider, few, dot]), running:catalog)
         precondition(model.apps.dropFirst(originals.count).prefix(2).map(\.id) == [few.id, dot.id])
         model.layout = .honeycomb
@@ -88,11 +93,45 @@ import SwiftUI
         precondition(Badge.count("9").priority < Badge.count("12").priority)
         precondition(Badge.count("1").priority > Badge.dot.priority && Badge.dot.priority > Badge.unknown.priority)
         precondition(Badge.count("999+").priority < Badge.count("1001").priority)
-        print("Passed: favorites first, badge ranking per group, duplicates, pin changes, clearing and fixed honeycomb.")
+        print("Passed: starred apps first, badge ranking per group, duplicates, star changes, clearing and fixed honeycomb.")
 
         model.hide()
         precondition(model.state == .waiting)
         print("Passed: \(samples.count) badge labels, 51 grid sizes, layout persistence, native click and pan, mixed/unknown/locked states, close cleanup. Loaded \(model.apps.count) local app icons. No Dock access.")
+    }
+
+    static func migrationChecks(_ catalog: [DockEntry]) throws {
+        let suite = "local.MenuHive.upgrade." + UUID().uuidString
+        let prefs = UserDefaults(suiteName: suite)!
+        defer { prefs.removePersistentDomain(forName: suite) }
+        let installed = Array(catalog.lazy.compactMap { TargetApp($0.id) }.prefix(8))
+        precondition(installed.count == 8)
+        let oldHive = installed.prefix(7).map(\.id)
+        prefs.set(oldHive, forKey: "selectedBundleIDs")
+        prefs.set(PanelLayout.ordered.rawValue, forKey: "panelLayout")
+
+        let upgraded = HiveModel(preferences: prefs)
+        precondition(upgraded.listStarIDs == Set(oldHive))
+        for app in upgraded.favorites { upgraded.toggleListStar(app) }
+        precondition(upgraded.favorites.map(\.id) == oldHive && upgraded.failure == nil)
+        let next = HiveModel(preferences: prefs)
+        precondition(next.listStarIDs.isEmpty && next.favorites.map(\.id) == oldHive)
+
+        let shortcut = installed[7]
+        next.receive(.locked, running: catalog)
+        next.toggleListStar(shortcut)
+        precondition(next.apps.first?.id == shortcut.id && !next.isInHive(shortcut))
+        let relaunched = HiveModel(preferences: prefs)
+        relaunched.receive(.locked, running: [])
+        precondition(relaunched.apps.first?.id == shortcut.id)
+        precondition(relaunched.listStarIDs == [shortcut.id] && relaunched.favorites.map(\.id) == oldHive)
+        try snapshot(relaunched, name:"list-only-star")
+        relaunched.addFavorite(shortcut)
+        relaunched.remove(shortcut)
+        relaunched.restore()
+        precondition(relaunched.listStarIDs == [shortcut.id])
+        precondition(HiveModel(preferences: prefs).listStarIDs == [shortcut.id])
+        print("Passed: one-time star migration, independent zero stars, relaunch, shortcut access and hive restore.")
     }
 
     static func searchChecks(_ model: HiveModel) throws {
@@ -128,9 +167,10 @@ import SwiftUI
         precondition(model.apps.map(\.id) == [a.id,b.id] && model.searchText == "SearchDemo")
         precondition(model.expandedApps.map(\.id) == stable)
         let second = model.apps[1]
-        model.toggleFavorite(second)
+        model.toggleListStar(second)
         precondition(model.apps.map(\.id) == [b.id,a.id] && model.searchText == "SearchDemo")
-        model.toggleFavorite(second)
+        precondition(model.favorites.map(\.id) == pins && model.expandedApps.map(\.id) == stable)
+        model.toggleListStar(second)
         precondition(model.apps.map(\.id) == [a.id,b.id] && model.expandedApps.map(\.id) == stable)
         model.layout = .honeycomb
         precondition(model.searchText == nil && model.apps.map(\.id) == pins)

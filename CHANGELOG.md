@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · 0.5.2
+
+- List stars now control quick access independently of the hive. Right-click an app to manage hive membership. Existing stars are imported once.
+- 列表星标仅用于置顶，右键点应用单独管理蜂窝。升级后保留原来的星标和蜂窝位置，后续改动互不影响。
+
 ## Unreleased · 0.5.1
 
 - Starred apps now come first in the list and search results. Both groups sort independently by Dock badge count.

@@ -25,14 +25,14 @@ When a meeting, a document and a dozen browser windows are open, even a quick tr
 | <img src="docs/assets/both.png" width="48" alt="Red hexagon and corner dot"> | **Both groups have alerts.** If Outlook is pinned on the left and Mail is unpinned, their badges light up the left hexagon and the corner dot respectively. |
 | <img src="docs/assets/idle.png" width="48" alt="No red marks"> | **No badge detected.** The same icon appears when badge access is unavailable. |
 
-Favorites also appear in the list. They never trigger the corner dot. Clearing a Dock badge clears its indicator on the next refresh.
+The menu bar follows the hive. Starring an app in the list leaves its indicator unchanged. If a starred app is outside the hive, its alerts still light up the corner dot. Clearing a Dock badge clears its indicator on the next refresh.
 
 ## Open an app
 
 ![Click the menu bar hive. Pick a favorite, check the ranked list, or search the list with Command-F. Click an app to launch or switch to it.](docs/assets/workflow-en.png)
 
 - **Favorites.** Click an icon to launch the app or bring it forward. Drag anywhere to pan. A badge never moves an icon.
-- **List.** Starting in v0.5.1, starred apps always come first, including in search results. Within each group, larger counts come first, then dots, then apps without a readable badge. Ties sort by name. Above 999 the display shows `999+` while sorting by the original number.
+- **List.** Click **☆** to put an app at the top of the list or **★** to unstar it. From v0.5.2, stars only affect the list and search results. Starred apps come first. Each group sorts by count, then dots, then apps without a readable badge. Ties sort by name. Above 999 the display shows `999+` while sorting by the original number.
 - **Search.** In the list, press **⌘F** or click the magnifier. Type part of a name, filename or pinyin. Press **Return** to open the first match or **Esc** to close search.
 - **Full screen.** Click the diagonal arrows to see the whole catalog over your current display, even with a search active. Favorites stay in the center. Hover for names, drag to pan and press **Esc** to return.
 
@@ -41,10 +41,10 @@ MenuHive finds apps in the standard Applications folders, running apps and acces
 <details>
 <summary><strong>Customize the hive</strong></summary>
 
-On first launch, MenuHive pins any of these apps it finds on your Mac — WeChat, Outlook, Teams, Notion, T3 Code, Slack and Tencent Meeting. If none are installed, click the star to open the list.
+On first launch, the hive includes any of these apps it finds on your Mac — WeChat, Outlook, Teams, Notion, T3 Code, Slack and Tencent Meeting. If none are installed, click the plus icon to open the list.
 
-- Click **☆** to pin an app. The center and inner ring hold seven favorites. The outer ring takes twelve more. This limit only applies to the small hive.
-- Right-click **☆** to replace a favorite in place. At 19, adding an app starts replacement automatically. With more than seven apps, click **★** to remove one.
+- Right-click an app in the list to add it to the hive, replace a member or remove one. The center and inner ring hold seven apps. The outer ring holds twelve more. At seven, replace an app to keep the inner ring full. At nineteen, replace one to make room.
+- The hive and list stars are saved separately. On upgrade, your previous stars are imported once. Changing or restoring the hive leaves list stars intact. The hive's 19-app limit does not apply to stars.
 - Choose **… → 调整蜂窝位置…** to rearrange. Drag an icon onto another or select two to swap them. Click the checkmark to finish.
 
 </details>
@@ -63,7 +63,7 @@ The download is ad hoc signed and has no Apple notarization. macOS may block the
 
 Choose **… → 打开辅助功能设置…** or open **System Settings → Privacy & Security → Accessibility**, then enable **蜂窝提醒**. You can turn it off there at any time. A new build may require approval again.
 
-[Accessibility gives apps broad access](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac). MenuHive uses it to [match Dock items to apps and read their badge labels](Sources/Badges.swift). It checks about every 15 seconds with the panel closed and every 2 seconds while open. Badge state stays in memory. Favorites and layout preferences stay on your Mac.
+[Accessibility gives apps broad access](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac). MenuHive uses it to [match Dock items to apps and read their badge labels](Sources/Badges.swift). It checks about every 15 seconds with the panel closed and every 2 seconds while open. Badge state stays in memory. List stars, hive membership and layout preferences stay on your Mac.
 
 MenuHive does not read chats, emails or Notification Center history. It requires no account, network service, Screen Recording, microphone or Full Disk Access.
 

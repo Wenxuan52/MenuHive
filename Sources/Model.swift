@@ -73,7 +73,9 @@ struct TargetApp: Identifiable {
             return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
         }
     }
+    // Honeycomb membership and position are independent of list ranking.
     @Published private(set) var favorites: [TargetApp]
+    @Published private(set) var listStarIDs: Set<String>
     @Published var layout: PanelLayout {
         didSet {
             if layout == .honeycomb { searchText = nil }
@@ -96,17 +98,30 @@ struct TargetApp: Identifiable {
     private var installed = [DockEntry]()
     private var discovered = [DockEntry]()
     private var catalogUpdated: TimeInterval = 0
-    private static let pref = "selectedBundleIDs"
+    private static let hiveKey = "selectedBundleIDs"
+    private static let starsKey = "listStarredBundleIDs"
 
     init(preferences: UserDefaults = .standard) {
         self.preferences = preferences
-        layout = PanelLayout(rawValue: preferences.string(forKey: "panelLayout") ?? "") ?? .honeycomb
-        let ids = preferences.stringArray(forKey: Self.pref) ?? TargetApp.suggested
+        let savedLayout = preferences.string(forKey: "panelLayout")
+        layout = PanelLayout(rawValue: savedLayout ?? "") ?? .honeycomb
+        let savedHive = preferences.stringArray(forKey: Self.hiveKey)
+        let ids = savedHive ?? TargetApp.suggested
         var seen = Set<String>()
         let installedPins = ids.filter { ApplicationFolders.includes($0) && seen.insert($0).inserted }.compactMap(TargetApp.init)
         let pins = Array(installedPins.prefix(Honeycomb.favoriteLimit))
         favorites = pins
         allApps = pins
+        if let savedStars = preferences.stringArray(forKey: Self.starsKey) {
+            listStarIDs = Set(savedStars.filter(ApplicationFolders.includes))
+        } else {
+            // In 0.5.1 stars were aliases for hive membership. Import once.
+            // A saved empty array is intentional and must survive relaunches.
+            let upgrading = savedHive != nil || savedLayout != nil
+            let initialStars = upgrading ? pins.map(\.id) : []
+            listStarIDs = Set(initialStars)
+            preferences.set(initialStars, forKey: Self.starsKey)
+        }
     }
 
     func show() {
@@ -215,11 +230,13 @@ struct TargetApp: Identifiable {
             else { known[entry.id] = TargetApp(id:entry.id, url:entry.url) }
         }
         for pin in favorites where known[pin.id] == nil { known[pin.id] = pin }
-        let favoriteIDs = Set(favorites.map(\.id))
+        let stars = listStarIDs
+        // Keep registered apps outside the standard folders accessible after they quit.
+        for id in stars where known[id] == nil { known[id] = TargetApp(id) }
         let badges = state.badges
         let sorted = known.values.sorted { a,b in
-            let aPinned = favoriteIDs.contains(a.id)
-            let bPinned = favoriteIDs.contains(b.id)
+            let aPinned = stars.contains(a.id)
+            let bPinned = stars.contains(b.id)
             if aPinned != bPinned { return aPinned }
             let x = (badges[a.id] ?? .unknown).priority
             let y = (badges[b.id] ?? .unknown).priority
@@ -254,11 +271,21 @@ struct TargetApp: Identifiable {
         }
     }
 
+    func isStarred(_ app: TargetApp) -> Bool { listStarIDs.contains(app.id) }
+
+    func toggleListStar(_ app: TargetApp) {
+        guard ApplicationFolders.includes(app.id) else { return }
+        if isStarred(app) { listStarIDs.remove(app.id) }
+        else { listStarIDs.insert(app.id) }
+        preferences.set(listStarIDs.sorted(), forKey: Self.starsKey)
+        rebuildList()
+    }
+
     private func update(_ next: [TargetApp]) {
         guard next.count <= Honeycomb.favoriteLimit, Set(next.map(\.id)).count == next.count else { return }
         favorites = next
         statusChanged(statusIcon)
-        preferences.set(next.map(\.id), forKey: Self.pref)
+        preferences.set(next.map(\.id), forKey: Self.hiveKey)
         failure = nil
         rebuildList()
     }
@@ -266,7 +293,7 @@ struct TargetApp: Identifiable {
     func remove(_ app: TargetApp) {
         guard let index = favorites.firstIndex(where: { $0.id == app.id }) else { return }
         guard favorites.count > Honeycomb.baseCount else {
-            failure = "内圈保留 7 个应用。右键点列表中新应用的空心星标，选择「替换蜂窝中的应用…」即可换掉「\(app.name)」。"
+            failure = "内圈保留 7 个应用。右键点列表里要换入的应用，选择「替换蜂窝中的应用…」即可换掉「\(app.name)」。"
             return
         }
         // Only the last outer cell moves when an interior cell is removed.
@@ -275,13 +302,10 @@ struct TargetApp: Identifiable {
         next.removeLast()
         update(next)
     }
-    func isFavorite(_ app: TargetApp) -> Bool { favorites.contains { $0.id == app.id } }
-    func toggleFavorite(_ app: TargetApp) {
-        if isFavorite(app) { remove(app) } else { addFavorite(app) }
-    }
+    func isInHive(_ app: TargetApp) -> Bool { favorites.contains { $0.id == app.id } }
 
     func addFavorite(_ app: TargetApp, replacing: Bool = false) {
-        guard ApplicationFolders.includes(app.id), !isFavorite(app) else { return }
+        guard ApplicationFolders.includes(app.id), !isInHive(app) else { return }
         if favorites.count == Honeycomb.favoriteLimit || (replacing && !favorites.isEmpty) {
             favoriteEdit = .replace(app)
         } else {
@@ -291,7 +315,7 @@ struct TargetApp: Identifiable {
 
     func replaceFavorite(at index: Int) {
         guard case let .replace(app) = favoriteEdit, favorites.indices.contains(index),
-              !isFavorite(app) else { return }
+              !isInHive(app) else { return }
         var next = favorites
         next[index] = app
         favoriteEdit = nil
@@ -326,7 +350,7 @@ struct TargetApp: Identifiable {
                 return
             }
             let app = TargetApp(id:id, url:url)
-            guard !self.favorites.contains(where: { $0.id == id }) else {
+            guard !self.isInHive(app) else {
                 self.failure = "\(app.name) 已在常用应用中。"
                 return
             }

@@ -12,7 +12,7 @@ import SwiftUI
         }
         var added = 0
         func addNext() {
-            model.toggleFavorite(extra[added])
+            model.addFavorite(extra[added])
             added += 1
         }
         while model.favorites.count < 7 { addNext() }
@@ -77,9 +77,20 @@ import SwiftUI
         let first = entry(before[0], .count("3"))
         model.receive(.ready([first, outsider]), running: catalog)
         model.layout = .ordered
+        precondition(model.listStarIDs.isEmpty && displayed.hasOther && displayed.cells[0])
+        let originalIcon = displayed
+        let expanded = model.expandedApps.map(\.id)
+        for app in before + [other] { model.toggleListStar(app) }
+        precondition(model.listStarIDs.count == 20 && model.apps.first?.id == other.id)
+        precondition(model.favoriteEdit == nil && model.favorites.map(\.id) == before.map(\.id))
+        precondition(displayed == originalIcon && model.statusIcon == originalIcon)
+        precondition(model.expandedApps.map(\.id) == expanded)
+        model.toggleListStar(before[0])
+        precondition(!model.isStarred(before[0]) && displayed.cells[0])
+        let listStars = model.listStarIDs
         model.searchText = "no-such-app-\(UUID())"
         precondition(model.apps.isEmpty && displayed.cells[0] && displayed.hasOther)
-        model.toggleFavorite(other)
+        model.addFavorite(other)
         guard case .replace(let pending) = model.favoriteEdit else { fatalError("20th must allow replacement") }
         precondition(pending.id == other.id && model.favorites.count == 19)
         try Checks.snapshot(model, name: "replace-19")
@@ -108,6 +119,7 @@ import SwiftUI
         let oldOrder = model.favorites.map(\.id)
         model.remove(other)
         precondition(displayed.hasOther && !displayed.cells.contains(true))
+        precondition(model.listStarIDs == listStars && model.isStarred(other))
         precondition(model.favorites.first?.id == oldOrder.last)
         precondition(model.favorites.dropFirst().map(\.id) == Array(oldOrder.dropFirst().dropLast()))
         model.finishRead(.unavailable)
