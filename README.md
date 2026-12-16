@@ -4,7 +4,7 @@
 <h1 align="center">MenuHive</h1>
 <p align="center">Launch apps and check Dock badges from the macOS menu bar.</p>
 <p align="center">
-  <a href="https://github.com/Wenxuan52/MenuHive/releases/download/v0.5.0/MenuHive-0.5.0-macOS-universal.dmg"><strong>Download for Mac</strong></a> ·
+  <a href="https://github.com/Wenxuan52/MenuHive/releases/download/v0.5.2/MenuHive-0.5.2-macOS-universal.dmg"><strong>Download for Mac</strong></a> ·
   <a href="https://github.com/Wenxuan52/MenuHive/releases/latest">ZIP &amp; checksums</a> ·
   <a href="./LICENSE">MIT license</a>
 </p>
@@ -14,7 +14,7 @@ When a meeting, a document and a dozen browser windows are open, even a quick tr
 
 ![MenuHive shows alerts in the hive, sorts the list by badge count, searches for Mail and expands over the current screen.](docs/assets/preview-en.gif)
 
-<sub>The demo shows v0.5.0 with sample badges and English labels. The app is called 蜂窝提醒 on your Mac and uses Simplified Chinese menus.</sub>
+<sub>The demo shows v0.5.0 with sample badges and English labels. In v0.5.2, stars pin apps to the top of the list. Right-click an app to change the hive. The app is called 蜂窝提醒 on your Mac and uses Simplified Chinese menus.</sub>
 
 ## What the menu bar tells you
 
@@ -22,7 +22,7 @@ When a meeting, a document and a dozen browser windows are open, even a quick tr
 |:--:|---|
 | <img src="docs/assets/favorite.png" width="48" alt="Red hexagon on the left"> | **A favorite has an alert.** The red hexagon matches its position in the hive. Hover over the menu bar icon for names. |
 | <img src="docs/assets/other.png" width="48" alt="Red dot in the top right"> | **Another app has an alert.** The corner dot covers apps outside your favorites. Open the list to see which ones. |
-| <img src="docs/assets/both.png" width="48" alt="Red hexagon and corner dot"> | **Both groups have alerts.** If Outlook is pinned on the left and Mail is unpinned, their badges light up the left hexagon and the corner dot respectively. |
+| <img src="docs/assets/both.png" width="48" alt="Red hexagon and corner dot"> | **Both groups have alerts.** If Outlook sits on the left of the hive and Mail is outside it, their badges light up the left hexagon and the corner dot respectively. |
 | <img src="docs/assets/idle.png" width="48" alt="No red marks"> | **No badge detected.** The same icon appears when badge access is unavailable. |
 
 The menu bar follows the hive. Starring an app in the list leaves its indicator unchanged. If a starred app is outside the hive, its alerts still light up the corner dot. Clearing a Dock badge clears its indicator on the next refresh.

@@ -4,7 +4,7 @@
 <h1 align="center">蜂窝提醒 · MenuHive</h1>
 <p align="center">在 Mac 菜单栏打开应用，一眼看出谁有新提醒。</p>
 <p align="center">
-  <a href="https://github.com/Wenxuan52/MenuHive/releases/download/v0.5.0/MenuHive-0.5.0-macOS-universal.dmg"><strong>下载 Mac 版</strong></a> ·
+  <a href="https://github.com/Wenxuan52/MenuHive/releases/download/v0.5.2/MenuHive-0.5.2-macOS-universal.dmg"><strong>下载 Mac 版</strong></a> ·
   <a href="https://github.com/Wenxuan52/MenuHive/releases/latest">ZIP 与校验值</a> ·
   <a href="./LICENSE">MIT 开源协议</a>
 </p>
@@ -14,7 +14,7 @@
 
 ![从菜单栏查看蜂窝，按角标数量排列应用，搜索邮件，再展开当前屏幕上的全屏蜂窝。](docs/assets/preview-zh-CN.gif)
 
-<sub>动图演示的是 v0.5.0，使用模拟角标。实际显示取决于各应用在程序坞中提供的角标。</sub>
+<sub>动图演示的是 v0.5.0，使用模拟角标。新版 v0.5.2 中，点星标只在列表置顶，右键点应用可调整蜂窝。实际提醒取决于各应用在程序坞中提供的角标。</sub>
 
 ## 菜单栏图标怎么看
 
@@ -22,7 +22,7 @@
 |:--:|---|
 | <img src="docs/assets/favorite.png" width="48" alt="左侧六边形变红"> | **常用应用有提醒。** 对应位置的六边形变红。鼠标停在菜单栏图标上，可以看到有提醒的常用应用名。 |
 | <img src="docs/assets/other.png" width="48" alt="右上角有独立圆点"> | **其他应用有提醒。** 右上角出现独立的圆形红点。点开列表就能看到具体应用。 |
-| <img src="docs/assets/both.png" width="48" alt="六边形和圆点同时变红"> | **两边都有提醒。** 比如左边固定了 Outlook，邮件应用没有固定。两者都有角标时，左侧六边形和右上角圆点会同时变红。 |
+| <img src="docs/assets/both.png" width="48" alt="六边形和圆点同时变红"> | **两边都有提醒。** 比如 Outlook 在蜂窝左侧，邮件应用在蜂窝之外。两者都有角标时，左侧六边形和右上角圆点会同时变红。 |
 | <img src="docs/assets/idle.png" width="48" alt="没有红色标记"> | **没有检测到角标。** 未授权或系统无法提供角标时也会这样显示。 |
 
 菜单栏的提示位置只看应用是否在蜂窝里。比如 Notion 只在列表里加了星，收到提醒时仍然亮右上角圆点。程序坞角标消失后，对应的红色标记会在下一次刷新时消失。

@@ -1,14 +1,16 @@
 # Changelog
 
-## Unreleased · 0.5.2
+## [0.5.2](https://github.com/Wenxuan52/MenuHive/releases/tag/v0.5.2) · 2026-12-16
 
-- List stars now control quick access independently of the hive. Right-click an app to manage hive membership. Existing stars are imported once.
-- 列表星标仅用于置顶，右键点应用单独管理蜂窝。升级后保留原来的星标和蜂窝位置，后续改动互不影响。
+- Star an app for quick access in the list and search results. Stars leave the hive layout and menu bar alerts unchanged.
+- Starred apps come first. Within each group, apps with larger Dock badge counts appear first, followed by dots and then apps without a readable badge.
+- Right-click an app in the list to add, replace or remove a hive member. MenuHive imports your previous stars once. You can star more than 19 apps.
 
-## Unreleased · 0.5.1
+### 中文
 
-- Starred apps now come first in the list and search results. Both groups sort independently by Dock badge count.
-- 列表和搜索结果优先显示星标应用。星标和非星标两组内各自按程序坞角标数量排序。
+- 点星标可在列表和搜索结果中置顶应用，蜂窝布局和菜单栏的提醒位置保持不变。
+- 星标应用排在最前。星标和非星标两组内各自按程序坞角标数量从多到少排列，其次是只有红点的应用，最后是没有角标或读不到角标的应用。
+- 右键点列表中的应用可加入蜂窝、替换或移除蜂窝成员。升级时保留原有星标，此后单独保存。列表置顶不受蜂窝 19 个位置的限制。
 
 ## [0.5.0](https://github.com/Wenxuan52/MenuHive/releases/tag/v0.5.0) · 2026-12-16
 
