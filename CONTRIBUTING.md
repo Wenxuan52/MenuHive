@@ -26,6 +26,10 @@ The second command builds `蜂窝提醒.app` in the checkout for the current arc
 
 ## Package a release
 
+GitHub Actions runs the tests and native build on Apple silicon only. The release package still includes both Apple silicon and Intel binaries.
+
+GitHub Actions 只在 Apple 芯片的 Mac 上运行测试和原生构建。发布包仍同时支持 Apple 芯片和 Intel Mac。
+
 Build from a clean checkout. Set the version and build number in [Info.plist](Support/Info.plist). Update the changelog and both download links. An optional Python package, `ds-store==1.3.1`, sets Finder icon positions in the DMG when available. The app never imports it.
 
 ```sh
