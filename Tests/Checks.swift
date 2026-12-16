@@ -31,7 +31,8 @@ import SwiftUI
         var mock: [String: Badge] = [:]
         for (i,a) in model.apps.enumerated() { mock[a.id] = cases[i] }
         try StatusTests.run(catalog: catalog)
-        try migrationChecks(catalog)
+        // Multiple copies of the same app can be installed on one Mac.
+        try migrationChecks(catalog.flatMap { [$0, $0] })
         let ids = Set(catalog.map(\.id))
         precondition(ids.contains("com.apple.mail"))
         precondition(ids.isDisjoint(with: ["com.apple.Safari", "com.microsoft.edgemac", "com.google.Chrome"]))
@@ -104,13 +105,17 @@ import SwiftUI
         let suite = "local.MenuHive.upgrade." + UUID().uuidString
         let prefs = UserDefaults(suiteName: suite)!
         defer { prefs.removePersistentDomain(forName: suite) }
-        let installed = Array(catalog.lazy.compactMap { TargetApp($0.id) }.prefix(8))
-        precondition(installed.count == 8)
+        // Pick seven distinct hive members and one independent list shortcut.
+        var seen = Set<String>()
+        let distinct = catalog.filter { seen.insert($0.id).inserted }
+        let installed = Array(distinct.lazy.compactMap { TargetApp($0.id) }.prefix(8))
+        precondition(installed.count == 8, "Migration requires eight distinct registered apps")
         let oldHive = installed.prefix(7).map(\.id)
         prefs.set(oldHive, forKey: "selectedBundleIDs")
         prefs.set(PanelLayout.ordered.rawValue, forKey: "panelLayout")
 
         let upgraded = HiveModel(preferences: prefs)
+        precondition(upgraded.favorites.map(\.id) == oldHive, "Migration must preserve all seven hive positions")
         precondition(upgraded.listStarIDs == Set(oldHive))
         for app in upgraded.favorites { upgraded.toggleListStar(app) }
         precondition(upgraded.favorites.map(\.id) == oldHive && upgraded.failure == nil)
@@ -131,7 +136,7 @@ import SwiftUI
         relaunched.restore()
         precondition(relaunched.listStarIDs == [shortcut.id])
         precondition(HiveModel(preferences: prefs).listStarIDs == [shortcut.id])
-        print("Passed: one-time star migration, independent zero stars, relaunch, shortcut access and hive restore.")
+        print("Passed: star migration with duplicate catalog entries, independent zero stars, relaunch, shortcut access and hive restore.")
     }
 
     static func searchChecks(_ model: HiveModel) throws {
